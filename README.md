@@ -3,7 +3,7 @@
 A holographic touchscreen keyboard built for **Lenovo ThinkPad (Windows 11)** that types locally on your ThinkPad or remotely onto **macOS, Windows, and Linux** over **Bluetooth Classic (RFCOMM SPP)** or **LAN WebSocket** (Wi-Fi / Hotspot / Tailscale) — with an optional **ESP32 USB dongle** for driverless Bluetooth HID.
 
 > [!IMPORTANT]
-> **Best on a Touchscreen Device:** DHAR is designed specifically for **touchscreen laptops and tablets** (e.g., Windows 11 2-in-1s / touchscreen ThinkPads) to unlock multi-finger modifier holds, smooth ring scrubbing, 3D tilt gestures, and glass trackpad control. It also works with a mouse or stylus, though touch gives the best experience.
+> **Best on a Touchscreen Device:** DHAR KEYBOARD is designed specifically for **touchscreen laptops and tablets** (e.g., Windows 11 2-in-1s / touchscreen ThinkPads) to unlock multi-finger modifier holds, smooth ring scrubbing, 3D tilt gestures, and glass trackpad control. It also works with a mouse or stylus, though touch gives the best experience.
 
 - **Live Demo & Showcase:** [xclipxz07.github.io/Portfolio/apex/#dhar-keyboard-demo](https://xclipxz07.github.io/Portfolio/apex/index.html#dhar-keyboard-demo) (or watch [dhar-keyboard-demo.mp4](./dhar-keyboard-demo.mp4))
 
