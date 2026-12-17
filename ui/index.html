@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <title>DHAR // HOLOGRAPHIC KEYBOARD</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body oncontextmenu="return false;" data-theme="blue">
+
+  <canvas id="ripple-canvas"></canvas>
+
+  <div class="dhar-shell" id="dhar-shell">
+
+    <!-- MAIN FLOATING KEYBOARD DECK (95% of viewport, just like the video) -->
+    <main class="glass-stage" id="glass-stage">
+      <div class="deck-frame" id="deck-frame">
+        <!-- Tap top bar / corner orb to open or collapse keyboard (0:00 -> 0:01 in video) -->
+        <div class="top-deploy-bar" id="top-deploy-bar" title="Tap to Open / Collapse Keyboard">
+          <span class="top-deploy-line"></span>
+        </div>
+        <button class="corner-orb" id="btn-deploy" title="Tap to Open / Collapse">
+          <span class="orb-ring"></span>
+          <span class="orb-core"></span>
+        </button>
+
+        <!-- Minimal floating echo text (top-right, whisper quiet) -->
+        <div class="echo-float" id="echo-text"></div>
+
+        <!-- SVG Keyboard Surface -->
+        <div class="keyboard-wrap" id="keyboard-wrap"></div>
+
+        <!-- Active modifier pills -->
+        <div class="mod-status" id="mod-status"></div>
+      </div>
+    </main>
+
+    <!-- WHISPER-QUIET BOTTOM MICRO-BAR (matches tiny bezel controls in video) -->
+    <footer class="micro-bar">
+      <div class="micro-left">
+        <span class="dot" id="bt-dot"></span>
+        <span class="micro-txt" id="bt-label">INIT</span>
+
+        <span class="micro-sep">·</span>
+
+        <button class="micro-btn active" data-kbmode="wave">ARC</button>
+        <button class="micro-btn" data-kbmode="radial">DIAL</button>
+
+        <span class="micro-sep">·</span>
+
+        <div class="theme-dots">
+          <button class="theme-dot active" data-theme="blue" title="Blue"></button>
+          <button class="theme-dot" data-theme="green" title="Green"></button>
+          <button class="theme-dot" data-theme="red" title="Red"></button>
+          <button class="theme-dot" data-theme="dhar" title="Dhar"></button>
+        </div>
+      </div>
+
+      <div class="micro-right">
+        <button class="micro-btn active" data-os="mac">MAC</button>
+        <button class="micro-btn" data-os="win">WIN</button>
+        <button class="micro-btn" data-os="linux">LINUX</button>
+        <button class="micro-btn" data-os="local">LOCAL</button>
+        <span class="micro-sep">·</span>
+        <button class="micro-btn" id="btn-trackpad">PAD</button>
+        <button class="micro-btn" id="btn-link">LINK</button>
+        <button class="micro-btn" id="btn-sfx">SFX</button>
+        <button class="micro-btn" id="btn-fs">⤢</button>
+      </div>
+    </footer>
+
+    <span class="hidden-stat" id="tx-count">0000</span>
+    <span class="hidden-stat" id="wpm-readout">00</span>
+
+    <!-- TRACKPAD PANEL -->
+    <div class="glass-pad hidden" id="glass-pad">
+      <div class="pad-label">ARC TRACKPAD // 1F MOVE · TAP CLICK · 2F SCROLL</div>
+      <div class="pad-touch-area" id="pad-touch-area">
+        <div class="pad-reticle"></div>
+        <div class="pad-ch-h"></div>
+        <div class="pad-ch-v"></div>
+        <div class="pad-xy" id="pad-xy">X+000 Y+000</div>
+      </div>
+      <div class="pad-btns">
+        <button class="pad-btn" id="pad-primary">PRIMARY</button>
+        <button class="pad-btn" id="pad-secondary">CONTEXT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINK MODAL -->
+  <div class="glass-modal hidden" id="glass-modal">
+    <div class="modal-inner">
+      <div class="modal-hdr">
+        <div>
+          <div class="modal-kicker">DHARLINK // PERIPHERAL BRIDGE</div>
+          <div class="modal-title">DEVICE LINK &amp; TRANSPORT</div>
+        </div>
+        <button class="micro-btn" id="btn-modal-close">✕ CLOSE</button>
+      </div>
+
+      <div class="modal-cols">
+        <div class="modal-col">
+          <div class="modal-section-title">HOST STATUS</div>
+          <div class="kv"><span>Bluetooth:</span><strong id="m-bt-state">—</strong></div>
+          <div class="kv"><span>ThinkPad MAC:</span><strong id="m-bt-mac">—</strong></div>
+          <div class="kv"><span>LAN WebSocket:</span><strong id="m-lan">—</strong></div>
+          <div class="kv"><span>Linked Devices:</span><strong id="m-clients">None</strong></div>
+          <div class="modal-btns">
+            <button class="micro-btn" id="btn-enable-bt">ENABLE BT</button>
+            <button class="micro-btn" id="btn-restart-bt">RESTART SPP</button>
+          </div>
+          <div class="modal-section-title" style="margin-top:14px">TRANSPORT</div>
+          <div class="transport-pills" id="transport-pills">
+            <button class="micro-btn active" data-transport="auto">AUTO</button>
+            <button class="micro-btn" data-transport="bluetooth">BLUETOOTH</button>
+            <button class="micro-btn" data-transport="lan">LAN WS</button>
+            <button class="micro-btn" data-transport="serial">USB DONGLE</button>
+            <button class="micro-btn" data-transport="local">LOCAL TEST</button>
+          </div>
+          <div class="kv" style="margin-top:8px">
+            <span>COM Port:</span>
+            <select id="com-select" class="glass-select"></select>
+          </div>
+        </div>
+
+        <div class="modal-col">
+          <div class="modal-section-title">CONNECT YOUR DEVICES</div>
+          <p class="modal-note">Pair your Mac / PC / Linux with the ThinkPad in Bluetooth Settings, then run the included receiver:</p>
+          <div class="code-block"><div class="code-os">macOS</div><code>cd receivers/mac &amp;&amp; ./run_mac.sh &lt;BT_MAC&gt;</code></div>
+          <div class="code-block"><div class="code-os">Windows</div><code>powershell -File receivers\windows\DharReceiver.ps1</code></div>
+          <div class="code-block"><div class="code-os">Linux</div><code>python3 receivers/linux/dhar_receiver.py --bt &lt;BT_MAC&gt;</code></div>
+          <div class="code-block"><div class="code-os">LAN (no pairing)</div><code>--ws ws://&lt;THINKPAD_IP&gt;:47200/remote</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+name: Build & Release DHAR Keyboard Installer
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. 1.0.0)"
+        required: false
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $v = "${{ github.ref_name }}".TrimStart("v")
+          } else {
+            $v = "${{ inputs.version }}"
+          }
+          echo "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build DharKeyboard.exe
+        shell: cmd
+        run: build.bat
+
+      - name: Install Inno Setup
+        shell: cmd
+        run: choco install innosetup -y --no-progress
+
+      - name: Compile Windows Setup.exe
+        shell: cmd
+        run: |
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=${{ steps.ver.outputs.version }} installer\DharKeyboard.iss
+
+      - name: Package Portable Windows Zip
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "DharKeyboard-Portable"
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          Copy-Item "DharKeyboard(Use this).bat","DharKeyboard.ps1","DharKeyboard.exe","build.bat","README.md" $stage
+          Copy-Item "host","ui","receivers","hardware","installer" $stage -Recurse
+          New-Item -ItemType Directory -Path "dist" -Force | Out-Null
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\DharKeyboard-Portable-v${{ steps.ver.outputs.version }}.zip" -Force
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: DHAR Holographic Touch Keyboard v${{ steps.ver.outputs.version }}
+          body: |
+            > **Note:** This keyboard works best on a **touchscreen device** (Windows 11 touchscreen laptop or 2-in-1 tablet) for multi-finger modifier holds, curved ring scrubbing, 3D tilt gestures, and glass trackpad control. It also works with a mouse or stylus.
+
+            ### Downloads
+            - **`DharKeyboard-Setup-${{ steps.ver.outputs.version }}.exe`** — Standard Windows installer (creates Desktop & Start Menu shortcuts + uninstaller)
+            - **`DharKeyboard-Portable-v${{ steps.ver.outputs.version }}.zip`** — Portable archive with `installer\Setup.bat`
+            - **`dhar-keyboard-demo.mp4`** — 1080p interactive feature walkthrough
+          generate_release_notes: true
+          files: |
+            dist\DharKeyboard-Setup-${{ steps.ver.outputs.version }}.exe
+            dist\DharKeyboard-Portable-v${{ steps.ver.outputs.version }}.zip
+            dhar-keyboard-demo.mp4
+

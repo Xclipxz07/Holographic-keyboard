@@ -1,0 +1,9 @@
+# Temporary & build outputs
+dist/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Reference video (replaced by dhar-keyboard-demo.mp4)
+AQP0Z620rDfTq4byR1662gevZlK22050leUr6vopwjfNFz3BrLkqPwtMz2h8Kjto4tjNEG6ZIRwietv9zIRXEFoes28oz0CD-Fsx4TY.mp4
